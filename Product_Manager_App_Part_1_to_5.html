@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Product Manager App: Part 1 (Products) + Part 2 (Login) + Part 3 (Sales) + Part 4 (Purchase) + Part 5 (Dashboard)</title>
+<meta name="claude:search" content="Complete beginner-friendly projector slides to build a Product Manager app with Django REST Framework and React: Part 1 products CRUD, Part 2 JWT login and roles, Part 3 sales bills with automatic stock reduction, Part 4 purchases that increase stock, Part 5 dashboard with low-stock alert and sales chart. Includes common errors.">
+<style>
+:root{--bg:#fbfaf6;--ink:#14213d;--blue:#1f5fbf;--yellow:#ffd43b;--green:#12805c;--red:#c0392b;--card:#fff;--line:#d9dfec;--code:#10192e;box-sizing:border-box}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1630;--ink:#f1f4fb;--blue:#7fb0ff;--card:#17214a;--line:#2b3a70;--green:#4fd1a1;--red:#ff8a7a}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:"Segoe UI","Noto Sans Devanagari",system-ui,sans-serif;font-size:clamp(17px,2vw,28px);line-height:1.5;overflow:hidden}
+.bar{position:fixed;top:0;left:0;right:0;height:8px;background:var(--line);z-index:9}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--yellow));transition:width .4s}
+.slide{display:none;height:100%;padding:44px 6vw 100px;overflow:auto}
+.slide.on{display:block}
+.slide.on>*{animation:in .5s both}
+.slide.on>*:nth-child(2){animation-delay:.1s}.slide.on>*:nth-child(3){animation-delay:.2s}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+h1{font-size:clamp(38px,6vw,82px);line-height:1.05;margin:.2em 0}
+h2{font-size:clamp(26px,3.6vw,48px);margin:.1em 0 .4em;border-left:10px solid var(--yellow);padding-left:.4em}
+h3{margin:0 0 .3em;color:var(--blue)}
+.sub{opacity:.8}.big{font-size:1.25em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.box{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px 18px}
+.box.y{border-color:var(--yellow)}.box.g{border-color:var(--green)}.box.r{border-color:var(--red)}
+pre{background:var(--code);color:#eaf1ff;border-radius:12px;padding:14px 18px;margin:10px 0;font:.82em/1.45 Consolas,"Courier New",monospace;overflow:auto;white-space:pre}
+code{background:rgba(31,95,191,.14);padding:1px 8px;border-radius:6px;font-family:Consolas,monospace}
+ul{margin:.3em 0;padding-left:1.2em}li{margin:.15em 0}
+table{border-collapse:collapse;width:100%;background:var(--card);font-size:.8em;margin:8px 0}
+th,td{border:2px solid var(--line);padding:6px 12px;text-align:left}
+th{background:var(--blue);color:#fff}
+button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:10px 20px;background:var(--yellow);color:#14213d;cursor:pointer}
+button:focus-visible{outline:4px solid var(--blue);outline-offset:2px}
+.nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:12px 6vw calc(12px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:2px solid var(--line);z-index:9}
+.nav span{font-size:.7em;opacity:.7}
+.flow{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin:14px 0}
+.flow .n{padding:14px 20px;background:var(--card);border:3px solid var(--line);border-radius:14px;font-weight:700;text-align:center;animation:pop .6s calc(var(--d)*.35s) both,hl 6s calc(var(--d)*1.3s + 1.5s) infinite}
+.flow .a{font-size:1.6em;color:var(--blue)}
+@keyframes pop{from{opacity:0;transform:translateY(-26px) scale(.8)}to{opacity:1;transform:none}}
+@keyframes hl{0%,22%{background:var(--yellow);border-color:var(--yellow);color:#14213d;box-shadow:0 0 0 6px rgba(255,212,59,.45)}23%,100%{background:var(--card);border-color:var(--line);box-shadow:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{.nav,.bar{display:none}.slide{display:block!important;height:auto;page-break-after:always}body{overflow:visible}}
+</style>
+</head>
+<body>
+<div class="bar"><i id="pb"></i></div>
+<div class="nav"><button onclick="go(-1)">← Previous</button><span><button onclick="fs()" style="padding:6px 14px">⛶ Fullscreen</button> <span id="ct"></span></span><button onclick="go(1)">Next →</button></div>
+<script>
+const T=[
+{ov:1,h1:1,t:'Product Manager App 📦<br>Django + React (Part 1 te 5)',say:'Products, Login + Roles, Sales, Purchase ani Dashboard: ek purna project, step by step.'},
+{ov:1,t:'Purna project kay aahe?',say:'Ek dukan (shop) cha maal ani bills manage karnara web app.',g:['<h3>Problem</h3>Maal kiti aahe ha register / Excel madhe lihine. Chuka hotat.','<h3>Problem</h3>Maal sampla tari kalat nahi.','<h3>Solution</h3>Ek app: maal yeto = stock vadhto, bill banvla = stock kami hoto, owner la summary disti.']},
+{ov:1,t:'5 Parts madhe project',say:'Ek ek part banavun jodat jaycha.',g:['<h3>✅ Part 1: Products</h3>Maal chi list: add, dakhva, badla, delete, search','<h3>✅ Part 2: Login + Roles</h3>Kon app vaparu shakto? (Admin / Staff)','<h3>✅ Part 3: Sales</h3>Customer la bill banva, stock kami hoto','<h3>✅ Part 4: Purchase</h3>Supplier kadun maal aala, stock vadhto','<h3>✅ Part 5: Dashboard</h3>Aajchi vikri, kami stock cha alert, chart']},
+{ov:1,t:'Dukan cha ek divas',say:'Hi story lakshat theva, ek ek part ya madhun yeto.',g:['<h3>Sakali</h3>Supplier maal anto → <b>Purchase</b> → stock vadhto','<h3>Dupari</h3>Customer maal ghet → <b>Sale</b> → stock kami hoto','<h3>Sandhyakali</h3>Owner pahto → <b>Dashboard</b>','<h3>Kayam</h3>Fakt authorized loka vaprtat → <b>Login</b>','<h3>Sarvakade</h3>Pratyek goshti <b>Products</b> var avlambun aahe, mhanun Part 1 pahila']},
+{ov:1,t:'Aaj Part 1 madhe kay kay?',say:'Products cha purna part: Backend + Frontend, doghe.',g:['<h3>C = Create</h3>Navin product add','<h3>R = Read</h3>Sarva products table madhe','<h3>U = Update</h3>Product chi price / stock badla','<h3>D = Delete</h3>Product kadhun taka','<h3>+ Search</h3>Nav ne shodha','<h3>+ Validation</h3>Price 0 kiva minus nahi','<h3>+ Low stock</h3>Kami maal red row madhe']},
+{ov:1,t:'Folder kasa disel?',c:`ims/
+├── ims-backend/      <- Django (Python)
+│   ├── manage.py
+│   ├── core/         <- project settings
+│   └── inventory/    <- aapla app (models, views)
+└── ims-frontend/     <- React (JavaScript)
+    └── src/App.jsx`,say:'Project = motha dabba. App = tyat cha ek chota bhaag. Pudhche parts madhe sales, purchase he navin apps yetil.'},
+{t:'Backend setup (commands)',say:'Terminal madhe ek ek line chalva.',c:`mkdir ims
+cd ims
+python -m venv venv
+venv\\Scripts\\activate          # Windows
+source venv/bin/activate        # Mac / Linux
+pip install django djangorestframework django-cors-headers
+mkdir ims-backend
+cd ims-backend
+django-admin startproject core .
+python manage.py startapp inventory`,why:['<code>mkdir ims</code> = ims navacha folder banva','<code>cd ims</code> = to folder madhe ja','<code>python -m venv venv</code> = ya project sathi swatantra Python box','<code>activate</code> = to box chalu kar. Terminal madhe (venv) disla pahije','<code>pip install</code> = 3 packages install kara','<code>startproject core .</code> = project banva. Shevtcha dot (.) visrayacha nahi','<code>startapp inventory</code> = inventory navacha app banva']},
+{t:'settings.py madhe 3 badal',say:'Fakt 3 jaagi lines add karaychya. File: core/settings.py',f:[['1) INSTALLED_APPS chya list madhe shevti add kara',`INSTALLED_APPS = [
+    # ... aadhi cha sarva tasach theva ...
+    'rest_framework',
+    'corsheaders',
+    'inventory',
+]`],['2) MIDDLEWARE chya list chya SURUVATILA add kara',`MIDDLEWARE = [
+    'corsheaders.middleware.CorsMiddleware',
+    # ... baki tasach ...
+]`],['3) File chya SHEVTI add kara',`CORS_ALLOWED_ORIGINS = ['http://localhost:5173']`]],why:['<code>rest_framework</code> = API banvayla','<code>inventory</code> = aapla app Django la sanga','<code>corsheaders</code> = React la Django shi bolu de (nahitar browser block karto)']},
+{t:'Model: Product table',say:'Model = database table cha Python roop. File: inventory/models.py',f:[['inventory/models.py',`from django.db import models
+
+class Product(models.Model):
+    name = models.CharField(max_length=100)   # nav
+    price = models.IntegerField()             # kimmat
+    stock = models.IntegerField(default=0)    # kiti maal aahe
+
+    def __str__(self):
+        return self.name`]]},
+{t:'Table banva (migrate)',say:'Model lihila, aata database madhe table banvaychi.',c:`python manage.py makemigrations
+python manage.py migrate
+python manage.py createsuperuser`,why:['<code>makemigrations</code> = "mala ya badal chi list tayar kar"','<code>migrate</code> = ti list database var laga','<code>createsuperuser</code> = admin username + password banva']},
+{t:'Admin panel madhe pahu',say:'Django cha free admin panel. File: inventory/admin.py',f:[['inventory/admin.py',`from django.contrib import admin
+from .models import Product
+
+admin.site.register(Product)`]],c:`python manage.py runserver
+# browser madhe ughda: http://127.0.0.1:8000/admin/`,why:['Login kara, <b>Products</b> var click kara, 2-3 products add kara','Server band karayla: <code>Ctrl + C</code>']},
+{t:'Serializer',say:'Serializer = Python data ↔ JSON badalnara translator. Navin file banva: inventory/serializers.py',f:[['inventory/serializers.py',`from rest_framework import serializers
+from .models import Product
+
+class ProductSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Product
+        fields = '__all__'      # sarva columns`]]},
+{t:'View',say:'View = "kaay karaycha" cha logic. Add, list, edit, delete sarva automatic. File: inventory/views.py',f:[['inventory/views.py',`from rest_framework import viewsets
+from .models import Product
+from .serializers import ProductSerializer
+
+class ProductViewSet(viewsets.ModelViewSet):
+    queryset = Product.objects.all()
+    serializer_class = ProductSerializer`]]},
+{t:'URL',say:'URL = patta (address). File: core/urls.py (purna replace kara)',f:[['core/urls.py',`from django.contrib import admin
+from django.urls import path, include
+from rest_framework.routers import DefaultRouter
+from inventory.views import ProductViewSet
+
+router = DefaultRouter()
+router.register('products', ProductViewSet)
+
+urlpatterns = [
+    path('admin/', admin.site.urls),
+    path('api/', include(router.urls)),
+]`]]},
+{t:'API test kara (browser madhe)',c:`python manage.py runserver`,say:'Browser madhe ughda: http://127.0.0.1:8000/api/products/',why:['Tumhi add kelele products <b>JSON</b> madhe distil','Khali ek form disto: name, price, stock bhara ani <b>POST</b> dabva. Navin product add hoto!','<code>/api/products/1/</code> ughdla tar ek product disto. Tithe <b>DELETE</b> pan karta yeto'],n:'Hyach kaam Backend cha. Aata React.'},
+{t:'Validation + Search (backend)',say:'Chukicha data thambva ani nav ne shodha.',f:[['inventory/serializers.py (class madhe 2 functions add kara)',`class ProductSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Product
+        fields = '__all__'
+
+    def validate_price(self, value):
+        if value <= 0:
+            raise serializers.ValidationError('Price 0 peksha jast pahije')
+        return value
+
+    def validate_stock(self, value):
+        if value < 0:
+            raise serializers.ValidationError('Stock minus nasto')
+        return value`],['inventory/views.py (2 navin lines)',`from rest_framework import viewsets, filters
+# ...
+class ProductViewSet(viewsets.ModelViewSet):
+    queryset = Product.objects.all()
+    serializer_class = ProductSerializer
+    filter_backends = [filters.SearchFilter]
+    search_fields = ['name']`]],why:['Test: browser madhe <code>/api/products/?search=pen</code>','Price 0 takun POST kara: error message yeto']},
+{t:'React setup (commands)',say:'Navin terminal ughda. Server chalu theva, to band karu nako.',c:`cd ims
+npm create vite@latest ims-frontend -- --template react
+cd ims-frontend
+npm install
+npm install axios
+npm run dev`,why:['Vite kahi vicharla tar <b>React</b> ani <b>JavaScript</b> nivada','<code>npm install axios</code> = Django shi bolayla','<code>npm run dev</code> = browser madhe http://localhost:5173 ughda'],n:'Backend ani Frontend don vegvegle terminal madhe chalu rahtil.'},
+{t:'React: products dakhva',say:'File: src/App.jsx (purna replace kara)',f:[['src/App.jsx',`import { useEffect, useState } from 'react'
+import axios from 'axios'
+
+const API = 'http://127.0.0.1:8000/api/products/'
+
+function App() {
+  const [products, setProducts] = useState([])   // product cha list
+
+  function loadProducts() {
+    axios.get(API).then((res) => setProducts(res.data))
+  }
+
+  useEffect(() => {
+    loadProducts()        // page ughdla ki data ana
+  }, [])
+
+  return (
+    <div>
+      <h1>Products</h1>
+      <table border="1">
+        <thead>
+          <tr><th>Name</th><th>Price</th><th>Stock</th></tr>
+        </thead>
+        <tbody>
+          {products.map((p) => (
+            <tr key={p.id}>
+              <td>{p.name}</td>
+              <td>{p.price}</td>
+              <td>{p.stock}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+export default App`]],why:['<code>useState</code> = React cha "memory"','<code>axios.get</code> = Django kadun data magva','<code>products.map</code> = pratyek product sathi ek row']},
+{t:'React: Part 1 purna (add, edit, delete, search)',say:'Same file src/App.jsx (purna replace kara)',f:[['src/App.jsx',`import { useEffect, useState } from 'react'
+import axios from 'axios'
+
+const API = 'http://127.0.0.1:8000/api/products/'
+
+function App() {
+  const [products, setProducts] = useState([])
+  const [search, setSearch] = useState('')
+  const [name, setName] = useState('')
+  const [price, setPrice] = useState('')
+  const [stock, setStock] = useState('')
+  const [editId, setEditId] = useState(null)   // null = navin product
+
+  function loadProducts() {
+    axios.get(API, { params: { search: search } })
+      .then((res) => setProducts(res.data))
+  }
+
+  useEffect(() => {
+    loadProducts()
+  }, [search])
+
+  function clearForm() {
+    setName(''); setPrice(''); setStock(''); setEditId(null)
+  }
+
+  function saveProduct() {
+    const data = { name: name, price: price, stock: stock }
+    const request = editId
+      ? axios.put(API + editId + '/', data)    // Update
+      : axios.post(API, data)                  // Create
+    request
+      .then(() => { clearForm(); loadProducts() })
+      .catch(() => alert('Price 0 peksha jast ani stock 0 kiva jast pahije'))
+  }
+
+  function startEdit(p) {
+    setEditId(p.id)
+    setName(p.name); setPrice(p.price); setStock(p.stock)
+  }
+
+  function deleteProduct(id) {
+    axios.delete(API + id + '/').then(() => loadProducts())
+  }
+
+  return (
+    <div>
+      <h1>Products</h1>
+
+      <input placeholder="Search by name" value={search}
+             onChange={(e) => setSearch(e.target.value)} />
+
+      <h3>{editId ? 'Edit Product' : 'Add Product'}</h3>
+      <input placeholder="Name" value={name} onChange={(e) => setName(e.target.value)} />
+      <input placeholder="Price" value={price} onChange={(e) => setPrice(e.target.value)} />
+      <input placeholder="Stock" value={stock} onChange={(e) => setStock(e.target.value)} />
+      <button onClick={saveProduct}>{editId ? 'Update' : 'Add'}</button>
+      {editId && <button onClick={clearForm}>Cancel</button>}
+
+      <table border="1">
+        <thead>
+          <tr><th>Name</th><th>Price</th><th>Stock</th><th></th></tr>
+        </thead>
+        <tbody>
+          {products.map((p) => (
+            <tr key={p.id} style={{ background: p.stock < 10 ? '#ffd6d6' : '' }}>
+              <td>{p.name}</td>
+              <td>{p.price}</td>
+              <td>{p.stock}</td>
+              <td>
+                <button onClick={() => startEdit(p)}>Edit</button>
+                <button onClick={() => deleteProduct(p.id)}>Delete</button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+export default App`]],why:['Create = POST, Read = GET, Update = PUT, Delete = DELETE','<code>editId</code> null asel tar Add, nasel tar Update','Stock 10 peksha kami asel tar row <b>lal</b> hote'],n:'🎉 Part 1 (Products) purna! Pudhe Part 2: Login.'},
+{e:1,t:'Common errors (ani upay)',g:['<h3>CORS error</h3>settings.py madhe corsheaders 3 badal pahile kele ka? Server restart kara','<h3>(venv) disat nahi</h3>activate command parat chalva','<h3>Network Error</h3>Django server chalu aahe ka? API URL barobar aahe ka?','<h3>No module named ...</h3>pip install kela ka? venv activate aahe ka?','<h3>Table nahi</h3><code>makemigrations</code> ani <code>migrate</code> parat chalva']},
+{ov:1,r:1,t:'Part 2: Login + Roles',say:'Aata app madhe fakt login kelele loka yetil. Admin ani Staff che adhikar vegle astil.',g:['<h3>Login</h3>Username + password takla ki <b>token</b> milto','<h3>Token (JWT)</h3>Ek lamb code. Tyala "pass" / "ID card" samja','<h3>Admin</h3>Sarva kaam: add, edit, <b>delete</b>','<h3>Staff</h3>Fakt pahne, add ani edit. <b>Delete nahi</b>','<h3>Logout</h3>Token kadhun taka, mag parat login screen']},
+{ov:1,t:'Login kasa chalto? (JWT)',say:'Cinema theatre cha udaharan: ticket dakhva, tarach aat jata yeta.',g:['<h3>1. Login</h3>React → Django: username + password','<h3>2. Token</h3>Django → React: "he ghya tumcha token"','<h3>3. Pratyek request</h3>React token barobar pathavto (header madhe)','<h3>4. Check</h3>Django token pahto. Barobar = data deto. Nahitar <b>401</b> error','<h3>5. Role</h3>Delete sathi Django bagto: user Admin aahe ka? Nahitar <b>403</b> error']},
+{t:'Backend: JWT package install',say:'Backend wala terminal (venv active) madhe. Server chalu aasel tar Ctrl + C ne band kara.',c:`pip install djangorestframework-simplejwt`,why:['<code>simplejwt</code> = token banvnara ani tapasnara package','Install zalyavar server parat chalu karaycha']},
+{t:'settings.py madhe JWT lava',say:'File: core/settings.py (shevti add kara)',f:[['core/settings.py (file chya SHEVTI)',`from datetime import timedelta\n\nREST_FRAMEWORK = {\n    'DEFAULT_AUTHENTICATION_CLASSES': (\n        'rest_framework_simplejwt.authentication.JWTAuthentication',\n    ),\n    'DEFAULT_PERMISSION_CLASSES': (\n        'rest_framework.permissions.IsAuthenticated',\n    ),\n}\n\nSIMPLE_JWT = {\n    'ACCESS_TOKEN_LIFETIME': timedelta(days=1),\n}`]],why:['<code>JWTAuthentication</code> = token ne oalkha','<code>IsAuthenticated</code> = login nasel tar sarva API band','<code>days=1</code> = token 1 divas chalto (default fakt 5 minute asto, class madhe tras hoto)']},
+{t:'Admin ani Staff user banva',say:'Admin panel madhe ja: http://127.0.0.1:8000/admin/',g:['<h3>Admin</h3>Aadhi createsuperuser ne banvla aahe to. <b>Superuser = Admin</b>','<h3>Staff</h3>Admin panel → Users → <b>Add user</b> → username + password (jasa staff1). Superuser tick karu nako'],why:['Ya app madhe: superuser = <b>admin</b>, baki sarva = <b>staff</b>','Don vegvegle user pahije, test sathi']},
+{t:'Login URL + me URL',say:'File: core/urls.py (purna replace kara)',f:[['core/urls.py',`from django.contrib import admin\nfrom django.urls import path, include\nfrom rest_framework.routers import DefaultRouter\nfrom rest_framework_simplejwt.views import TokenObtainPairView\nfrom inventory.views import ProductViewSet, me\n\nrouter = DefaultRouter()\nrouter.register('products', ProductViewSet)\n\nurlpatterns = [\n    path('admin/', admin.site.urls),\n    path('api/token/', TokenObtainPairView.as_view()),   # login\n    path('api/me/', me),                                 # kon aahe + role\n    path('api/', include(router.urls)),\n]`]],why:['<code>/api/token/</code> = username + password dya, token ghya','<code>/api/me/</code> = "mi kon?" Username ani role (admin / staff) sangto']},
+{t:'Role che niyam (permissions)',say:'Navin file banva: inventory/permissions.py',f:[['inventory/permissions.py',`from rest_framework.permissions import BasePermission\n\nclass AdminDeleteOnly(BasePermission):\n    def has_permission(self, request, view):\n        if request.method == 'DELETE':\n            return request.user.is_superuser     # fakt Admin\n        return request.user.is_authenticated     # baki sarva login kelele`]],why:['Niyam sopa: <b>DELETE</b> = fakt Admin','Add / edit / pahne = konihi login kelela']},
+{t:'View madhe niyam lava + me()',say:'File: inventory/views.py (purna replace kara)',f:[['inventory/views.py',`from rest_framework import viewsets, filters\nfrom rest_framework.decorators import api_view\nfrom rest_framework.response import Response\nfrom .models import Product\nfrom .serializers import ProductSerializer\nfrom .permissions import AdminDeleteOnly\n\nclass ProductViewSet(viewsets.ModelViewSet):\n    queryset = Product.objects.all()\n    serializer_class = ProductSerializer\n    filter_backends = [filters.SearchFilter]\n    search_fields = ['name']\n    permission_classes = [AdminDeleteOnly]\n\n@api_view(['GET'])\ndef me(request):\n    role = 'admin' if request.user.is_superuser else 'staff'\n    return Response({'username': request.user.username, 'role': role})`]],why:['<code>permission_classes</code> = ha niyam ya view la lava','<code>me()</code> = React la sangto kon login aahe ani tyacha role']},
+{t:'Backend test kara (browser)',c:`python manage.py runserver`,say:'Ek ek test karun pahu.',why:['<code>/api/products/</code> ughda → <b>401</b> "Authentication credentials were not provided". Barobar! Login shivay data nahi','<code>/api/token/</code> ughda, khali form madhe username + password bhara, <b>POST</b> dabva → <b>access</b> navacha lamb token disto','Token copy karun theva, React madhe he kaam aapla code karel'],n:'Backend cha Part 2 purna. Aata React madhe Login screen.'},
+{t:'React: Part 1 chi file rename',say:'Part 1 cha App.jsx aata <b>Products.jsx</b> hoto. Navin App.jsx pudhe banvu.',g:['<h3>1. Rename</h3><code>src/App.jsx</code> cha nav <code>src/Products.jsx</code> kara','<h3>2. Don badal</h3>Khali pahu'],why:['Vite cha <code>src/main.jsx</code> madhe <code>import App from \'./App.jsx\'</code> tasach rahu de']},
+{t:'Products.jsx madhe 3 chhote badal',say:'File: src/Products.jsx. Baki sarva Part 1 tasach.',f:[['1) Function cha nav + role gheto',`function Products({ role }) {`],['2) Delete button fakt Admin la',`{role === 'admin' && (\n  <button onClick={() => deleteProduct(p.id)}>Delete</button>\n)}`],['3) File chya shevti',`export default Products`]],why:['<code>role</code> = App.jsx kadun yeto ("admin" kiva "staff")','Staff la Delete button disnarach nahi','Pahile <code>function App()</code> ani <code>export default App</code> hote, te badla']},
+{t:'React: Login.jsx (navin file)',say:'File: src/Login.jsx',f:[['src/Login.jsx',`import { useState } from 'react'\nimport axios from 'axios'\n\nfunction Login({ onLogin }) {\n  const [username, setUsername] = useState('')\n  const [password, setPassword] = useState('')\n  const [error, setError] = useState('')\n\n  function login() {\n    axios.post('http://127.0.0.1:8000/api/token/', { username, password })\n      .then((res) => {\n        localStorage.setItem('token', res.data.access)   // token jatan karun theva\n        onLogin()\n      })\n      .catch(() => setError('Username kiva password chukicha aahe'))\n  }\n\n  return (\n    <div>\n      <h1>Login</h1>\n      <input placeholder="Username" value={username}\n             onChange={(e) => setUsername(e.target.value)} />\n      <input placeholder="Password" type="password" value={password}\n             onChange={(e) => setPassword(e.target.value)} />\n      <button onClick={login}>Login</button>\n      <p style={{ color: 'red' }}>{error}</p>\n    </div>\n  )\n}\n\nexport default Login`]],why:['<code>localStorage</code> = browser chi chhoti diary. Page refresh kela tari token rahto','<code>type="password"</code> = akshare dakhvat nahit (***)']},
+{t:'React: navin App.jsx',say:'File: src/App.jsx (aata navin, purna replace kara)',f:[['src/App.jsx',`import { useEffect, useState } from 'react'\nimport axios from 'axios'\nimport Login from './Login'\nimport Products from './Products'\n\nconst BASE = 'http://127.0.0.1:8000/api/'\n\nfunction App() {\n  const [role, setRole] = useState(null)\n\n  function loadUser() {\n    const token = localStorage.getItem('token')\n    if (!token) return\n    axios.defaults.headers.common['Authorization'] = 'Bearer ' + token\n    axios.get(BASE + 'me/')\n      .then((res) => setRole(res.data.role))\n      .catch(() => logout())\n  }\n\n  function logout() {\n    localStorage.removeItem('token')\n    delete axios.defaults.headers.common['Authorization']\n    setRole(null)\n  }\n\n  useEffect(() => {\n    loadUser()        // page ughdla ki token aadhich aahe ka bagh\n  }, [])\n\n  if (!role) return <Login onLogin={loadUser} />\n\n  return (\n    <div>\n      <b>Role: {role}</b> <button onClick={logout}>Logout</button>\n      <Products role={role} />\n    </div>\n  )\n}\n\nexport default App`]],why:['<b>role nasel</b> = login nahi kela → Login screen','<code>Bearer token</code> = pratyek request madhe token jato. Axios ek vela set karto, sarva calls la lagto','Token chukicha kiva expire zala tar <code>logout()</code> hoto']},
+{t:'Final test: dogha user',g:['<h3>1. Admin</h3>Admin login kara → Role: admin → Delete button disto → delete chalto','<h3>2. Staff</h3>Logout → staff1 ne login → Role: staff → Delete button <b>nahi</b>','<h3>3. Chukicha password</h3>Lal message yeto, aat jata yet nahi','<h3>4. Refresh</h3>Page refresh kara → login rahto (token diary madhe)','<h3>5. Logout</h3>Logout dabva → Login screen parat'],n:'🎉 Part 2 (Login + Roles) purna! Pudhe Part 3: Sales.'},
+{e:1,t:'Part 2 Common errors (ani upay)',g:['<h3>401 Unauthorized</h3>Login kela nahi kiva token expire. Logout karun parat login kara','<h3>403 Forbidden</h3>Staff user delete karto aahe. He barobar aahe! Admin ne delete karave','<h3>No module named rest_framework_simplejwt</h3>venv active karun <code>pip install djangorestframework-simplejwt</code>','<h3>Login var Network Error</h3>Django server chalu aahe ka? URL madhe <code>/api/token/</code> aahe ka?','<h3>Delete button sagle kade nahi</h3>Products.jsx madhe <code>{ role }</code> ani App.jsx madhe <code>role={role}</code> dilay ka? Admin user <b>superuser</b> aahe ka?']},
+{ov:1,r:1,t:'Part 3 madhe kay kay?',say:'Aadhi Part 1 (Products) ani Part 2 (Login + Roles) purna aahet. Aata dukan cha mukhya kaam: vikri.',g:['<h3>Bill banva</h3>Customer cha nav + product + quantity','<h3>Total auto</h3>Total kimmat aapoaap mojli jate','<h3>Stock kami</h3>Bill zala ki stock aapoaap kami','<h3>Stock kami asel tar</h3>Bill zhat nahi, error disto','<h3>Bill list</h3>Junye sarva bills pahta yetat','<h3>Niyam</h3>Admin ani Staff doghe bill banvu shaktat. Bill delete / edit nahi']},
+{ov:1,t:'Bill cha pravas',say:'Ek bill kasa tayar hoto, ha pravas lakshat theva.',fl:['Customer cha nav','Cart madhe product + qty','Create Bill dabva','Django: stock kami + total','Bill list madhe disto'],g:['<h3>Cart</h3>React madhe tatpurti list. Bill banvaychya aadhi products yetha jodtat','<h3>Ekach request</h3>Create Bill dabla ki sarva items ekach vela Django la jatat']},
+{ov:1,t:'Don tables ka?',say:'Ek bill madhe anek products astat. Mhanun don tables: Sale = bill cha vara cha bhaag. SaleItem = bill madhil ek ek oli.',tb:[['Sale (bill)','id','customer','total'],['','1','Ramesh','130']],tb2:[['SaleItem (olya)','sale','product','quantity','price'],['','1','Pen','3','10'],['','1','Notebook','2','50']],g:['<h3>Total kasa?</h3>3 x 10 + 2 x 50 = <b>130</b>','<h3>Price SaleItem madhe ka?</h3>Udya Pen cha bhav badlala tari junya bill madhe <b>junach bhav</b> rahila pahije']},
+{t:'Model: Sale ani SaleItem',say:'File: inventory/models.py (Product chya khali add kara, Product tasach theva)',f:[['inventory/models.py (shevti add kara)',`class Sale(models.Model):
+    customer = models.CharField(max_length=100)
+    total = models.IntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return 'Bill ' + str(self.id) + ' - ' + self.customer
+
+
+class SaleItem(models.Model):
+    sale = models.ForeignKey(Sale, related_name='items', on_delete=models.CASCADE)
+    product = models.ForeignKey(Product, on_delete=models.PROTECT)
+    quantity = models.IntegerField()
+    price = models.IntegerField()      # vikri chya veli cha bhav`]],why:['<code>ForeignKey(Sale)</code> = ha SaleItem konatya bill cha aahe','<code>related_name=\'items\'</code> = bill madhun sarva olya <code>sale.items</code> ne milatat','<code>CASCADE</code> = bill delete zala tar tyachya olya pan jatat','<code>PROTECT</code> = bill madhe vaparlela product delete karta yet nahi (junya bills sathi)','<code>auto_now_add</code> = bill chi date-time aapoaap']},
+{t:'Table banva + Admin madhe pahu',say:'Navin tables database madhe banvu.',c:`python manage.py makemigrations
+python manage.py migrate`,f:[['inventory/admin.py (purna replace kara)',`from django.contrib import admin
+from .models import Product, Sale, SaleItem
+
+admin.site.register(Product)
+admin.site.register(Sale)
+admin.site.register(SaleItem)`]],why:['Server chalu karun admin panel madhe <b>Sales</b> ani <b>Sale items</b> disle pahije','Aata te rikame astil. Bills React madhun banvu']},
+{t:'Serializer: SaleItem + Sale',say:'File: inventory/serializers.py. Varchya import line badla ani ProductSerializer chya khali he add kara.',f:[['inventory/serializers.py (varche imports badla)',`from django.db import transaction
+from rest_framework import serializers
+from .models import Product, Sale, SaleItem`],['inventory/serializers.py (shevti add kara)',`class SaleItemSerializer(serializers.ModelSerializer):
+    product_name = serializers.CharField(source='product.name', read_only=True)
+
+    class Meta:
+        model = SaleItem
+        fields = ['id', 'product', 'product_name', 'quantity', 'price']
+        read_only_fields = ['price']
+
+    def validate_quantity(self, value):
+        if value <= 0:
+            raise serializers.ValidationError('Quantity 0 peksha jast pahije')
+        return value
+
+
+class SaleSerializer(serializers.ModelSerializer):
+    items = SaleItemSerializer(many=True)
+
+    class Meta:
+        model = Sale
+        fields = ['id', 'customer', 'total', 'created_at', 'items']
+        read_only_fields = ['total', 'created_at']
+
+    def validate_items(self, items):
+        if len(items) == 0:
+            raise serializers.ValidationError('Kamit 1 product pahije')
+        return items
+
+    # create() pudhchya slide madhe`]],why:['<code>items = SaleItemSerializer(many=True)</code> = bill barobar tyachya sarva olya ekach vela yetat','<code>read_only_fields</code> = <b>price ani total React pathvat nahi</b>. Django swataha thartho (fasvnuk tala)','<code>product_name</code> = bill list madhe product cha nav dakhvayla']},
+{t:'create(): stock kami karnare jadu',say:'SaleSerializer class chya aat (validate_items chya khali) he add kara.',f:[['inventory/serializers.py (SaleSerializer chya aat)',`    @transaction.atomic
+    def create(self, validated_data):
+        items = validated_data.pop('items')
+        sale = Sale.objects.create(**validated_data)
+        total = 0
+
+        for item in items:
+            product = Product.objects.get(pk=item['product'].pk)
+            qty = item['quantity']
+
+            if qty > product.stock:
+                raise serializers.ValidationError(
+                    product.name + ': fakt ' + str(product.stock) + ' stock aahe')
+
+            product.stock = product.stock - qty      # stock kami
+            product.save()
+
+            SaleItem.objects.create(sale=sale, product=product,
+                                    quantity=qty, price=product.price)
+            total = total + product.price * qty
+
+        sale.total = total
+        sale.save()
+        return sale`]],why:['<code>@transaction.atomic</code> = <b>sagla ek sath</b>. Vachet kuthe error aala tar aadhi kelele sarva badal radd. Aadha bill / aadha stock hot nahi','<code>pop(\'items\')</code> = olya vegalya kadhlya, aadhi bill banvla','<code>qty > product.stock</code> = stock peksha jast vikta yet nahi','Pratyek oli sathi: stock kami → olichi record → total madhe jama']},
+{t:'View + URL',say:'Don files. Donhi purna replace kara.',f:[['inventory/views.py (purna replace kara)',`from django.db.models import ProtectedError
+from rest_framework import viewsets, filters
+from rest_framework.decorators import api_view
+from rest_framework.response import Response
+from .models import Product, Sale
+from .serializers import ProductSerializer, SaleSerializer
+from .permissions import AdminDeleteOnly
+
+class ProductViewSet(viewsets.ModelViewSet):
+    queryset = Product.objects.all()
+    serializer_class = ProductSerializer
+    filter_backends = [filters.SearchFilter]
+    search_fields = ['name']
+    permission_classes = [AdminDeleteOnly]
+
+    def destroy(self, request, *args, **kwargs):
+        try:
+            return super().destroy(request, *args, **kwargs)
+        except ProtectedError:
+            return Response({'error': 'Ha product bill madhe vaparla aahe'}, status=400)
+
+class SaleViewSet(viewsets.ModelViewSet):
+    queryset = Sale.objects.all().order_by('-id')
+    serializer_class = SaleSerializer
+    http_method_names = ['get', 'post']      # bill edit / delete nahi
+
+@api_view(['GET'])
+def me(request):
+    role = 'admin' if request.user.is_superuser else 'staff'
+    return Response({'username': request.user.username, 'role': role})`],['core/urls.py (purna replace kara)',`from django.contrib import admin
+from django.urls import path, include
+from rest_framework.routers import DefaultRouter
+from rest_framework_simplejwt.views import TokenObtainPairView
+from inventory.views import ProductViewSet, SaleViewSet, me
+
+router = DefaultRouter()
+router.register('products', ProductViewSet)
+router.register('sales', SaleViewSet)
+
+urlpatterns = [
+    path('admin/', admin.site.urls),
+    path('api/token/', TokenObtainPairView.as_view()),
+    path('api/me/', me),
+    path('api/', include(router.urls)),
+]`]],why:['<code>http_method_names</code> = fakt GET (pahne) ani POST (navin bill). PUT / DELETE band. Bill badalta yet nahi','<code>destroy()</code> = bill madhe vaparlela product delete kela tar 500 crash nahi, saral error yeto','Login (Part 2) mule <code>/api/sales/</code> la token lagto. Browser madhe 401 yene barobar aahe'],n:'Backend purna. Server restart kara: python manage.py runserver'},
+{t:'React: Sales.jsx (navin file)',say:'File: src/Sales.jsx. Bill screen: cart + create bill + junche bills.',f:[['src/Sales.jsx',`import { useEffect, useState } from 'react'
+import axios from 'axios'
+
+const API = 'http://127.0.0.1:8000/api/'
+
+function Sales() {
+  const [products, setProducts] = useState([])
+  const [sales, setSales] = useState([])
+  const [customer, setCustomer] = useState('')
+  const [productId, setProductId] = useState('')
+  const [qty, setQty] = useState(1)
+  const [cart, setCart] = useState([])        // bill chi tatpurti list
+  const [error, setError] = useState('')
+
+  function loadData() {
+    axios.get(API + 'products/').then((res) => setProducts(res.data))
+    axios.get(API + 'sales/').then((res) => setSales(res.data))
+  }
+
+  useEffect(() => {
+    loadData()
+  }, [])
+
+  function addToCart() {
+    const p = products.find((x) => x.id === Number(productId))
+    if (!p) return
+    setCart([...cart, { product: p.id, name: p.name, price: p.price, quantity: Number(qty) }])
+    setProductId(''); setQty(1)
+  }
+
+  function removeFromCart(index) {
+    setCart(cart.filter((c, i) => i !== index))
+  }
+
+  const total = cart.reduce((sum, c) => sum + c.price * c.quantity, 0)
+
+  function createBill() {
+    const items = cart.map((c) => ({ product: c.product, quantity: c.quantity }))
+    axios.post(API + 'sales/', { customer: customer, items: items })
+      .then(() => { setCustomer(''); setCart([]); setError(''); loadData() })
+      .catch((err) => {
+        const d = err.response.data
+        setError(Array.isArray(d) ? d[0] : 'Customer cha nav, product ani quantity tapasa')
+      })
+  }
+
+  return (
+    <div>
+      <h1>New Bill</h1>
+      <input placeholder="Customer name" value={customer}
+             onChange={(e) => setCustomer(e.target.value)} />
+
+      <h3>Add item</h3>
+      <select value={productId} onChange={(e) => setProductId(e.target.value)}>
+        <option value="">-- Product nivada --</option>
+        {products.filter((p) => p.stock > 0).map((p) => (
+          <option key={p.id} value={p.id}>{p.name} (Rs {p.price}, stock {p.stock})</option>
+        ))}
+      </select>
+      <input type="number" min="1" value={qty} onChange={(e) => setQty(e.target.value)} />
+      <button onClick={addToCart}>Add to cart</button>
+
+      <table border="1">
+        <thead><tr><th>Product</th><th>Price</th><th>Qty</th><th>Amount</th><th></th></tr></thead>
+        <tbody>
+          {cart.map((c, i) => (
+            <tr key={i}>
+              <td>{c.name}</td><td>{c.price}</td><td>{c.quantity}</td>
+              <td>{c.price * c.quantity}</td>
+              <td><button onClick={() => removeFromCart(i)}>X</button></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <h3>Total: Rs {total}</h3>
+      <button onClick={createBill}>Create Bill</button>
+      <p style={{ color: 'red' }}>{error}</p>
+
+      <h2>Old Bills</h2>
+      <table border="1">
+        <thead><tr><th>Bill</th><th>Customer</th><th>Date</th><th>Items</th><th>Total</th></tr></thead>
+        <tbody>
+          {sales.map((s) => (
+            <tr key={s.id}>
+              <td>{s.id}</td>
+              <td>{s.customer}</td>
+              <td>{new Date(s.created_at).toLocaleString()}</td>
+              <td>{s.items.map((i) => i.product_name + ' x ' + i.quantity).join(', ')}</td>
+              <td>{s.total}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+export default Sales`]],why:['<b>Cart</b> = <code>useState([])</code>. Add to cart dabla ki list madhe ek olo jodte. Django la ajun kahi jat nahi','<code>total</code> = cart varun mojle. Fakt dakhvayla. <b>Khara total Django mojto</b>','<code>createBill</code> = customer + items (product id ani quantity) ekach POST madhe','Stock kami asel tar Django error pathavto, to lal rangat disto']},
+{t:'Tab lava + product delete error',say:'Don chhote badal. Pahila Products.jsx, dusra App.jsx.',f:[['src/Products.jsx (deleteProduct function badla)',`function deleteProduct(id) {
+  axios.delete(API + id + '/')
+    .then(() => loadProducts())
+    .catch(() => alert('Ha product bill madhe vaparla aahe, delete hot nahi'))
+}`],['src/App.jsx (purna replace kara)',`import { useEffect, useState } from 'react'
+import axios from 'axios'
+import Login from './Login'
+import Products from './Products'
+import Sales from './Sales'
+
+const BASE = 'http://127.0.0.1:8000/api/'
+
+function App() {
+  const [role, setRole] = useState(null)
+  const [page, setPage] = useState('products')
+
+  function loadUser() {
+    const token = localStorage.getItem('token')
+    if (!token) return
+    axios.defaults.headers.common['Authorization'] = 'Bearer ' + token
+    axios.get(BASE + 'me/')
+      .then((res) => setRole(res.data.role))
+      .catch(() => logout())
+  }
+
+  function logout() {
+    localStorage.removeItem('token')
+    delete axios.defaults.headers.common['Authorization']
+    setRole(null)
+  }
+
+  useEffect(() => {
+    loadUser()
+  }, [])
+
+  if (!role) return <Login onLogin={loadUser} />
+
+  return (
+    <div>
+      <b>Role: {role}</b> <button onClick={logout}>Logout</button>
+      <button onClick={() => setPage('products')}>Products</button>
+      <button onClick={() => setPage('sales')}>Sales</button>
+
+      {page === 'products' ? <Products role={role} /> : <Sales />}
+    </div>
+  )
+}
+
+export default App`]],why:['<code>page</code> = konta tab ughda aahe. Button dabla ki <code>setPage</code> badalto','Tab badlla ki to bhaag <b>navya ne</b> load hoto, mhanun Products madhe nave stock lagech distat','Product cha delete jar Part 1 madhe chalat hota, tar aata bill madhe vaparlela product delete honar nahi. He <b>jaanun kelele</b> aahe']},
+{t:'Final test',g:['<h3>1. Bill banva</h3>Admin login → Sales → Customer "Ramesh" → Pen x 3 + Notebook x 2 → Create Bill → Old Bills madhe disto','<h3>2. Stock tapasa</h3>Products tab → Pen cha stock 3 ni kami, Notebook cha 2 ni kami','<h3>3. Jast quantity</h3>Stock peksha jast qty takun bill banva → lal error. <b>Stock badalat nahi</b>','<h3>4. Rikama bill</h3>Cart rikame theva → Create Bill → error','<h3>5. Staff</h3>Staff ne login karun bill banva → chalto','<h3>6. Delete</h3>Admin ne bill madhe vaparlela product delete kara → message disto'],n:'🎉 Part 3 (Sales) purna! Pudhe Part 4: Purchase.'},
+{e:1,t:'Part 3 Common errors (ani upay)',g:['<h3>Migration error</h3>models.py madhe class barobar lihili ka? <code>makemigrations</code> parat chalva, mag <code>migrate</code>','<h3>"This field is required: items"</h3>Cart rikame aahe. Aadhi Add to cart dabva','<h3>405 Method not allowed</h3>Bill var PUT / DELETE kela. He jaanun band kele aahe','<h3>Sales tab pandhra / error</h3>Sales.jsx cha import App.jsx madhe kela ka? <code>import Sales from \'./Sales\'</code>','<h3>Dropdown rikama</h3>Products madhe stock 0 aahe, kiva login/token expire. Parat login kara','<h3>Stock kami hot nahi</h3>Serializer madhe <code>product.save()</code> visarlat ka? Server restart kela ka?']},
+{ov:1,r:1,t:'Part 4: Purchase',say:'Supplier kadun maal aala ki stock vadhla pahije. Sales chya ulta: Sale madhe stock kami, Purchase madhe stock vadhto.',fl:['Supplier cha nav','Cart: product + qty + kharedi bhav','Create Purchase','Django: stock vadhto + total','Purchase list'],g:['<h3>Sales sarkhach</h3>Don tables: Purchase + PurchaseItem','<h3>Ulta kaam</h3>stock = stock <b>+</b> qty','<h3>Kharedi bhav</h3>Maal kitila ghetla te user takto (Sale madhe bhav Product kadun yeto)','<h3>Niyam</h3>Bill sarkhech: fakt pahne ani navin banvne']},
+{t:'Model: Purchase ani PurchaseItem',say:'File: inventory/models.py (shevti add kara)',f:[['inventory/models.py (shevti add kara)',`class Purchase(models.Model):
+    supplier = models.CharField(max_length=100)
+    total = models.IntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return 'Purchase ' + str(self.id) + ' - ' + self.supplier
+
+
+class PurchaseItem(models.Model):
+    purchase = models.ForeignKey(Purchase, related_name='items', on_delete=models.CASCADE)
+    product = models.ForeignKey(Product, on_delete=models.PROTECT)
+    quantity = models.IntegerField()
+    price = models.IntegerField()      # kharedi cha bhav`],['inventory/admin.py (purna replace kara)',`from django.contrib import admin
+from .models import Product, Sale, SaleItem, Purchase, PurchaseItem
+
+admin.site.register(Product)
+admin.site.register(Sale)
+admin.site.register(SaleItem)
+admin.site.register(Purchase)
+admin.site.register(PurchaseItem)`]],c:`python manage.py makemigrations
+python manage.py migrate`,why:['Sale / SaleItem sarkhi rachna. Fark: <code>price</code> ithe user deto, Product kadun nahi','<code>PROTECT</code> = purchase madhe vaparlela product delete honar nahi']},
+{t:'Serializer: stock vadhvnara create()',say:'File: inventory/serializers.py. Import line badla, shevti add kara.',f:[['inventory/serializers.py (import line badla)',`from .models import Product, Sale, SaleItem, Purchase, PurchaseItem`],['inventory/serializers.py (shevti add kara)',`class PurchaseItemSerializer(serializers.ModelSerializer):
+    product_name = serializers.CharField(source='product.name', read_only=True)
+
+    class Meta:
+        model = PurchaseItem
+        fields = ['id', 'product', 'product_name', 'quantity', 'price']
+
+    def validate_quantity(self, value):
+        if value <= 0:
+            raise serializers.ValidationError('Quantity 0 peksha jast pahije')
+        return value
+
+    def validate_price(self, value):
+        if value <= 0:
+            raise serializers.ValidationError('Bhav 0 peksha jast pahije')
+        return value
+
+
+class PurchaseSerializer(serializers.ModelSerializer):
+    items = PurchaseItemSerializer(many=True)
+
+    class Meta:
+        model = Purchase
+        fields = ['id', 'supplier', 'total', 'created_at', 'items']
+        read_only_fields = ['total', 'created_at']
+
+    def validate_items(self, items):
+        if len(items) == 0:
+            raise serializers.ValidationError('Kamit 1 product pahije')
+        return items
+
+    @transaction.atomic
+    def create(self, validated_data):
+        items = validated_data.pop('items')
+        purchase = Purchase.objects.create(**validated_data)
+        total = 0
+
+        for item in items:
+            product = Product.objects.get(pk=item['product'].pk)
+            product.stock = product.stock + item['quantity']      # stock vadhla
+            product.save()
+
+            PurchaseItem.objects.create(purchase=purchase, product=product,
+                                        quantity=item['quantity'], price=item['price'])
+            total = total + item['price'] * item['quantity']
+
+        purchase.total = total
+        purchase.save()
+        return purchase`]],why:['Sales madhe <code>stock - qty</code> hote, ithe <code>stock + qty</code>','Stock check nahi lagat: maal vadhtoy, kami hot nahi','<code>@transaction.atomic</code> parat: sagla ek sath ya kahich nahi']},
+{t:'View + URL',say:'Don files madhe fakt thode badal.',f:[['inventory/views.py (import + class add kara)',`from .models import Product, Sale, Purchase
+from .serializers import ProductSerializer, SaleSerializer, PurchaseSerializer
+
+class PurchaseViewSet(viewsets.ModelViewSet):
+    queryset = Purchase.objects.all().order_by('-id')
+    serializer_class = PurchaseSerializer
+    http_method_names = ['get', 'post']`],['core/urls.py (import + register)',`from inventory.views import ProductViewSet, SaleViewSet, PurchaseViewSet, me
+
+router.register('purchases', PurchaseViewSet)`]],why:['Router mule <code>/api/purchases/</code> aapoaap banto','Server restart karun <code>/api/purchases/</code> browser madhe ughda. Login shivay <b>401</b> yene barobar']},
+{t:'React: Purchases.jsx (navin file)',say:'File: src/Purchases.jsx. Sales.jsx sarkhach, fakt bhav ek input.',f:[['src/Purchases.jsx',`import { useEffect, useState } from 'react'
+import axios from 'axios'
+
+const API = 'http://127.0.0.1:8000/api/'
+
+function Purchases() {
+  const [products, setProducts] = useState([])
+  const [purchases, setPurchases] = useState([])
+  const [supplier, setSupplier] = useState('')
+  const [productId, setProductId] = useState('')
+  const [qty, setQty] = useState(1)
+  const [price, setPrice] = useState('')
+  const [cart, setCart] = useState([])
+  const [error, setError] = useState('')
+
+  function loadData() {
+    axios.get(API + 'products/').then((res) => setProducts(res.data))
+    axios.get(API + 'purchases/').then((res) => setPurchases(res.data))
+  }
+
+  useEffect(() => {
+    loadData()
+  }, [])
+
+  function addToCart() {
+    const p = products.find((x) => x.id === Number(productId))
+    if (!p || !price) return
+    setCart([...cart, { product: p.id, name: p.name, price: Number(price), quantity: Number(qty) }])
+    setPrice('')
+    setQty(1)
+  }
+
+  function createPurchase() {
+    setError('')
+    const items = cart.map((c) => ({ product: c.product, quantity: c.quantity, price: c.price }))
+    axios.post(API + 'purchases/', { supplier, items })
+      .then(() => {
+        setCart([])
+        setSupplier('')
+        loadData()
+      })
+      .catch((e) => setError(JSON.stringify(e.response.data)))
+  }
+
+  return (
+    <div>
+      <h1>New Purchase</h1>
+      <input placeholder="Supplier" value={supplier}
+             onChange={(e) => setSupplier(e.target.value)} />
+      <select value={productId} onChange={(e) => setProductId(e.target.value)}>
+        <option value="">-- Product --</option>
+        {products.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+      </select>
+      <input type="number" placeholder="Qty" value={qty} onChange={(e) => setQty(e.target.value)} />
+      <input type="number" placeholder="Kharedi bhav" value={price} onChange={(e) => setPrice(e.target.value)} />
+      <button onClick={addToCart}>Add to cart</button>
+
+      <ul>
+        {cart.map((c, i) => <li key={i}>{c.name} x {c.quantity} @ {c.price}</li>)}
+      </ul>
+      <button onClick={createPurchase}>Create Purchase</button>
+      <p style={{ color: 'red' }}>{error}</p>
+
+      <h2>Old Purchases</h2>
+      <table border="1" cellPadding="6">
+        <thead><tr><th>ID</th><th>Supplier</th><th>Items</th><th>Total</th></tr></thead>
+        <tbody>
+          {purchases.map((p) => (
+            <tr key={p.id}>
+              <td>{p.id}</td>
+              <td>{p.supplier}</td>
+              <td>{p.items.map((i) => i.product_name + ' x ' + i.quantity).join(', ')}</td>
+              <td>{p.total}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+export default Purchases`]],why:['Cart = <code>useState([])</code>, Sales sarkhach','Create Purchase dabla ki sarva olya ekach POST madhe','Purchase nantar Products tab madhe stock vadhlela disto']},
+{t:'Tab lava + Final test',say:'File: src/App.jsx. Fakt 3 badal.',f:[['src/App.jsx (1: import)',`import Purchases from './Purchases'`],['src/App.jsx (2: button)',`<button onClick={() => setPage('purchases')}>Purchases</button>`],['src/App.jsx (3: je shevti ternary hote te badla)',`{page === 'products' && <Products role={role} />}
+{page === 'sales' && <Sales />}
+{page === 'purchases' && <Purchases />}`]],g:['<h3>1. Aadhi stock paha</h3>Products tab: Pen cha stock lakshat theva (udaharan 5)','<h3>2. Purchase banva</h3>Supplier "Ganesh Traders" → Pen x 20 @ 8 → Create Purchase','<h3>3. Stock tapasa</h3>Pen cha stock 25 zala pahije','<h3>4. Bhav 0</h3>Bhav 0 takla tar lal error','<h3>5. Sale</h3>Sales madhun Pen vika → stock parat kami hoto'],n:'🎉 Part 4 (Purchase) purna! Pudhe Part 5: Dashboard.'},
+{e:1,t:'Part 4 Common errors (ani upay)',g:['<h3>Migration error</h3>models.py madhe class barobar ahe ka? <code>makemigrations</code> mag <code>migrate</code>','<h3>Stock vadhat nahi</h3>serializer madhe <code>product.save()</code> visarlat ka? Server restart kela ka?','<h3>This field is required: items</h3>Cart rikame ahe. Aadhi Add to cart dabva','<h3>Bhav rikama</h3>Bhav takla nahi mhanun Add to cart kaam karat nahi','<h3>Purchases tab pandhra</h3><code>import Purchases</code> App.jsx madhe kela ka?']},
+{ov:1,r:1,t:'Part 5: Dashboard',say:'Owner la ek screen var sagla disla pahije: aajchi vikri, kami stock, ani gelya 7 divsacha chart.',g:['<h3>Aajchi vikri</h3>Aaj kiti rupaye cha maal vikla','<h3>Aajche bills</h3>Aaj kiti bills zale','<h3>Kami stock alert</h3>Stock 10 peksha kami asleli products','<h3>7 divsancha chart</h3>Roj chi vikri, bar chart (library nahi, fakt CSS)','<h3>Ekach API</h3>Django ek <code>/api/dashboard/</code> madhe sarva deto']},
+{t:'Backend: dashboard API',say:'Navin model nahi. Fakt ek view ani ek URL.',f:[['inventory/views.py (import + function shevti add kara)',`from datetime import date, timedelta
+from django.db.models import Sum
+from django.db.models.functions import TruncDate
+from .models import Product, Sale
+
+@api_view(['GET'])
+def dashboard(request):
+    today = date.today()
+    today_sales = Sale.objects.filter(created_at__date=today)
+
+    week = (Sale.objects.filter(created_at__date__gte=today - timedelta(days=6))
+            .annotate(day=TruncDate('created_at'))
+            .values('day')
+            .annotate(total=Sum('total'))
+            .order_by('day'))
+
+    low = Product.objects.filter(stock__lt=10).values('id', 'name', 'stock')
+
+    return Response({
+        'today_total': today_sales.aggregate(s=Sum('total'))['s'] or 0,
+        'today_bills': today_sales.count(),
+        'low_stock': list(low),
+        'week': [{'day': str(w['day']), 'total': w['total']} for w in week],
+    })`],['core/urls.py (import + path, router chya aadhi)',`from inventory.views import ProductViewSet, SaleViewSet, PurchaseViewSet, me, dashboard
+
+    path('api/dashboard/', dashboard),`]],why:['<code>Sum</code> = total cha bereej','<code>TruncDate</code> = date-time madhun fakt date, mhanje divsa nusar gat','<code>stock__lt=10</code> = stock 10 peksha kami','<code>or 0</code> = aaj bill nasel tar None nahi, 0 yeto','Browser madhe <code>/api/dashboard/</code> ughda. Login shivay 401 yene barobar']},
+{t:'React: Dashboard.jsx (navin file)',say:'File: src/Dashboard.jsx',f:[['src/Dashboard.jsx',`import { useEffect, useState } from 'react'
+import axios from 'axios'
+
+const API = 'http://127.0.0.1:8000/api/'
+const card = { border: '2px solid #1f5fbf', borderRadius: 10, padding: 12, minWidth: 150 }
+
+function Dashboard() {
+  const [d, setD] = useState(null)
+
+  useEffect(() => {
+    axios.get(API + 'dashboard/').then((res) => setD(res.data))
+  }, [])
+
+  if (!d) return <p>Loading...</p>
+
+  const max = Math.max(1, ...d.week.map((w) => w.total))
+
+  return (
+    <div>
+      <h1>Dashboard</h1>
+
+      <div style={{ display: 'flex', gap: 16 }}>
+        <div style={card}>Aajchi vikri<h2>Rs {d.today_total}</h2></div>
+        <div style={card}>Aajche bills<h2>{d.today_bills}</h2></div>
+        <div style={card}>Kami stock<h2>{d.low_stock.length}</h2></div>
+      </div>
+
+      <h2>Kami stock cha alert</h2>
+      {d.low_stock.length === 0 ? (
+        <p>Sarva stock theek ahe</p>
+      ) : (
+        <ul>
+          {d.low_stock.map((p) => (
+            <li key={p.id} style={{ color: 'red' }}>{p.name}: fakt {p.stock} urle</li>
+          ))}
+        </ul>
+      )}
+
+      <h2>Gelya 7 divsachi vikri</h2>
+      {d.week.map((w) => (
+        <div key={w.day} style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '4px 0' }}>
+          <span style={{ width: 100 }}>{w.day}</span>
+          <div style={{ background: '#1f5fbf', height: 20, width: (w.total / max) * 300 }} />
+          <span>{w.total}</span>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+export default Dashboard`]],why:['<code>d</code> = Django ne dilela sagla data, ekach request madhe','<code>max</code> = sarvat motha divas, tyachya pramane bar chi lambi','<code>width</code> = (divsachi vikri / max) x 300. Bar chi lambi aapoaap thartey']},
+{t:'Tab lava + Final test',say:'File: src/App.jsx. Aata Dashboard pahila tab.',f:[['src/App.jsx (1: import)',`import Dashboard from './Dashboard'`],['src/App.jsx (2: pahila page badla)',`const [page, setPage] = useState('dashboard')`],['src/App.jsx (3: button, sarvat pahila)',`<button onClick={() => setPage('dashboard')}>Dashboard</button>`],['src/App.jsx (4: page list madhe pahili oli)',`{page === 'dashboard' && <Dashboard />}`]],g:['<h3>1. Aajchi vikri</h3>Ek bill banva → Dashboard var aajchi vikri ani bills vadhtat','<h3>2. Kami stock</h3>Ek product cha stock 10 peksha kami theva → lal alert disto','<h3>3. Purchase</h3>Purchase kara → stock vadhla ki alert nighun jato','<h3>4. Chart</h3>Aajchya divsacha bar disto','<h3>5. Refresh</h3>Login rahto, Dashboard parat disto'],n:'🎉 Part 5 (Dashboard) purna! Purna Product Manager app tayar.'},
+{e:1,t:'Part 5 Common errors (ani upay)',g:['<h3>Aajchi vikri 0 dakhavte</h3>settings.py madhe <code>TIME_ZONE = \'Asia/Kolkata\'</code> kara, server restart','<h3>Chart rikama</h3>Gelya 7 divsat bill nahi. Ek bill banva','<h3>404 dashboard</h3>urls.py madhe <code>path(\'api/dashboard/\', dashboard)</code> ani import barobar ahe ka?','<h3>Loading... shevti</h3>Token expire. Logout karun parat login kara','<h3>Kami stock chi list chukichi</h3>Limit <code>stock__lt=10</code> madhe badlta yete']},
+{ov:1,t:'Gharcha abhyas',g:['<h3>Abhyas 1</h3>Bill list madhe 1000 peksha motha total <b>lal</b> rangat dakhva','<h3>Abhyas 2</h3>Sale madhe <code>phone</code> navacha navin column jodaa (model, migration, React input)','<h3>Abhyas 3</h3>Old Bills madhe customer nav ne search jodaa','<h3>Abhyas 4</h3>Dashboard var aajchi <b>Purchase</b> chi rakkam pan dakhva','<h3>Abhyas 5</h3>Kami stock chi limit (10) Dashboard var badlta yeil asa input jodaa']}
+];
+const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const tab=r=>'<table><thead><tr>'+r[0].map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+r.slice(1).map(a=>'<tr>'+a.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+let h='',sn=0;
+T.forEach(s=>{
+ if(s.r)sn=0;
+ if(!s.ov&&!s.e)sn++;
+ let b='<section class="slide">';
+ b+=s.h1?'<h1>'+s.t+'</h1>':'<h2>'+((s.ov||s.e)?'':'Step '+sn+': ')+s.t+'</h2>';
+ if(s.say)b+='<p class="big">'+s.say+'</p>';
+ if(s.fl)b+='<div class="flow">'+s.fl.map((x,k)=>'<div class="n" style="--d:'+k+'">'+x+'</div>').join('<span class="a">→</span>')+'</div>';
+ if(s.tb)b+=tab(s.tb);
+ if(s.tb2)b+=tab(s.tb2);
+ if(s.c)b+='<pre>'+esc(s.c)+'</pre>';
+ (s.f||[]).forEach(f=>{b+='<h3>📄 '+f[0]+'</h3><pre>'+esc(f[1])+'</pre>'});
+ if(s.why)b+='<div class="box y"><h3>Samjun ghya</h3><ul>'+s.why.map(x=>'<li>'+x+'</li>').join('')+'</ul></div>';
+ if(s.g)b+='<div class="grid">'+s.g.map(x=>'<div class="box g">'+x+'</div>').join('')+'</div>';
+ if(s.n)b+='<div class="box r" style="margin-top:12px"><h3>Note</h3>'+s.n+'</div>';
+ h+=b+'</section>'});
+const tpl=document.createElement('div');tpl.innerHTML=h;
+[...tpl.children].forEach(c=>document.querySelector('.nav').before(c));
+const S=[...document.querySelectorAll('.slide')];let i=0;
+function show(n){i=Math.max(0,Math.min(S.length-1,n));S.forEach((s,k)=>s.classList.toggle('on',k===i));
+document.getElementById('pb').style.width=((i+1)/S.length*100)+'%';
+document.getElementById('ct').textContent=(i+1)+' / '+S.length;S[i].scrollTop=0}
+function go(d){show(i+d)}
+function fs(){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen()}
+document.addEventListener('keydown',e=>{
+if(e.key==='f'||e.key==='F'){fs();return}
+if(e.key==='Home'){show(0);return}if(e.key==='End'){show(S.length-1);return}
+if(e.key==='ArrowRight'||e.key===' ')go(1);else if(e.key==='ArrowLeft')go(-1)});
+show(0);
+</script>
+</body>
+</html>
